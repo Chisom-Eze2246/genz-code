@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Project Booking",
+      "description": "A prospective client project inquiry submitted from the GENZ CODE booking form.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the prospective client.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Contact email address of the prospective client.",
+          "minLength": 3,
+          "maxLength": 160,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone or WhatsApp number.",
+          "minLength": 5,
+          "maxLength": 40
+        },
+        "business": {
+          "type": "string",
+          "description": "Optional business or brand name.",
+          "maxLength": 150
+        },
+        "websiteType": {
+          "type": "string",
+          "description": "Selected website category.",
+          "enum": [
+            "Business Website",
+            "E-commerce Store",
+            "Portfolio Website",
+            "Premium Custom"
+          ]
+        },
+        "budget": {
+          "type": "string",
+          "description": "Estimated budget range or figure.",
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "description": "Project requirements, estimate summary, or custom notes.",
+          "maxLength": 3000
+        },
+        "status": {
+          "type": "string",
+          "description": "Lead workflow status.",
+          "enum": [
+            "new",
+            "contacted",
+            "in_progress",
+            "closed"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the booking was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the booking was last updated."
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "phone",
+        "websiteType",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": {
+        "$ref": "#/entities/Booking"
+      },
+      "description": "Customer project booking inquiries. Public users may create validated inquiries with status 'new'; only the verified admin can read, list, update status, or delete records."
+    }
+  }
+}

@@ -1,0 +1,101 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny all reads and writes unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Reusable Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'ceze12334@gmail.com';
+    }
+
+    // --- Validation Blueprints ---
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'name',
+          'email',
+          'phone',
+          'websiteType',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'email',
+          'phone',
+          'business',
+          'websiteType',
+          'budget',
+          'message',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 40
+        && (!('business' in data) || (data.business is string && data.business.size() <= 150))
+        && data.websiteType is string
+        && data.websiteType in ['Business Website', 'E-commerce Store', 'Portfolio Website', 'Premium Custom']
+        && (!('budget' in data) || (data.budget is string && data.budget.size() <= 80))
+        && (!('message' in data) || (data.message is string && data.message.size() <= 3000))
+        && data.status is string
+        && data.status in ['new', 'contacted', 'in_progress', 'closed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isBookingStatusUpdateAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (existing().status != 'closed' || isAdmin());
+    }
+
+    // --- Collections ---
+    match /bookings/{bookingId} {
+      // PII Protection: only verified admin can read or list customer bookings
+      allow get: if isAdmin() && isValidId(bookingId);
+      allow list: if isAdmin();
+
+      // Public lead intake: strict schema, length, enum, initial status, and server time enforcement
+      allow create: if isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Admin status management: validated payload + action-scoped diff + immutable createdAt
+      allow update: if isAdmin()
+        && isValidId(bookingId)
+        && isValidBooking(incoming())
+        && isBookingStatusUpdateAction();
+
+      allow delete: if isAdmin() && isValidId(bookingId);
+    }
+  }
+}
