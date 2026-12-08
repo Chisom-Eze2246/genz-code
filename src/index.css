@@ -1,56 +1,66 @@
 @import "tailwindcss";
 
 /*
- * GENZ CODE — airy light canvas, iridescent 3D accents, one dark tiled act.
- * Variable names are kept so modals / estimator / admin keep working.
+ * GENZ CODE — white canvas, near-black type; pale-yellow / lavender / mint / orchid accents live on icon tiles and chips.
+ * Variable names are kept so the modals, estimator and admin panel keep working.
  */
 :root,
 :root[data-theme='dark'],
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --canvas: #e4e6ec;
-  --panel: #f2f3f7;
-  --ink: #121318;
-  --ink-soft: #2a2c33;
-  --muted: #6b6f7b;
+  --canvas: #ffffff;
+  --panel: #ffffff;
+  --ink: #0b0b0c;
+  --ink-soft: #2a2a2c;
+  --muted: #6b6b70;
+
+  /* accents: bright fills (tiles, chips) + deep tones for text/icons on white */
+  --yellow: #f4f07e;
+  --lav: #9b8cff;
+  --mint: #6be08f;
+  --green: #4fbf73;
+  --orchid: #de78f5;
+  --sky: #8fd3ff;
+  --yellow-deep: #7a7000;
+  --lav-deep: #5b46e8;
+  --mint-deep: #17803f;
+  --orchid-deep: #9b2fbf;
 
   --bg-page: var(--canvas);
-  --bg-elevated: rgba(255, 255, 255, 0.6);
-  --bg-surface: #ffffff;
-  --bg-surface-2: #f0f1f6;
-  --bg-surface-hover: #e8e9f0;
-  --bg-nav: rgba(242, 243, 247, 0.78);
+  --bg-elevated: #f6f6f4;
+  --bg-surface: #f4f4f2;
+  --bg-surface-2: #ececea;
+  --bg-surface-hover: #e6e6e3;
+  --bg-nav: rgba(255, 255, 255, 0.78);
 
   --text-primary: var(--ink);
-  --text-secondary: #5d616d;
-  --text-tertiary: #8a8e99;
+  --text-secondary: #4a4a4f;
+  --text-tertiary: #8a8a8f;
 
-  --border-hairline: rgba(18, 19, 24, 0.09);
-  --border-subtle: rgba(18, 19, 24, 0.06);
+  --border-hairline: rgba(0, 0, 0, 0.09);
+  --border-subtle: rgba(0, 0, 0, 0.06);
 
-  --accent: #2b44ff;
-  --accent-hover: #1f35e6;
-  --accent-tint: rgba(43, 68, 255, 0.12);
+  --accent: var(--ink);
+  --accent-hover: #2a2a2c;
+  --accent-tint: rgba(244, 240, 126, 0.35);
   --on-accent: #ffffff;
 
-  --pill-bg: var(--ink);
-  --pill-text: #ffffff;
+  --pill-bg: var(--yellow);
+  --pill-text: #0b0b0c;
 
-  --hero-glow: rgba(162, 89, 255, 0.14);
-  --surface-shadow: 0 30px 70px -30px rgba(30, 30, 70, 0.28);
-  --modal-backdrop: rgba(10, 10, 20, 0.5);
+  --surface-shadow: 0 24px 60px -30px rgba(10, 10, 20, 0.18);
+  --modal-backdrop: rgba(10, 10, 12, 0.45);
   --modal-surface: #ffffff;
-  --input-bg: #ffffff;
-  --device-frame: #ffffff;
-  --device-bar: #f3f4f8;
-
-  --iri: linear-gradient(100deg, #5b3bff 0%, #a259ff 25%, #ff4fa3 48%, #ffb36b 58%, #6a7bff 75%, #2b44ff 100%);
+  --input-bg: #f4f4f2;
+  --device-frame: #f4f4f2;
+  --device-bar: #ececea;
 }
 
 @theme {
-  --font-sans: "Urbanist", "Inter", system-ui, -apple-system, sans-serif;
-  --font-display: "Urbanist", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --font-logo: "Archivo", "Inter Tight", system-ui, sans-serif;
 
   --color-brand-blue: var(--accent);
   --color-brand-dark: var(--ink);
@@ -64,7 +74,6 @@
     font-size: 16px;
     overflow-x: clip;
     scroll-padding-top: 5.5rem;
-    scroll-behavior: smooth;
     background-color: var(--canvas);
     color: var(--ink);
     -webkit-tap-highlight-color: transparent;
@@ -81,12 +90,12 @@
   }
 
   ::selection {
-    background-color: #c9b8ff;
-    color: var(--ink);
+    background-color: var(--yellow);
+    color: #0a0a0a;
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--yellow);
     outline-offset: 3px;
   }
 }
@@ -106,61 +115,56 @@
     }
   }
 
-  /* The framed "screen" every act sits on */
-  .panel {
-    position: relative;
-    background: var(--panel);
-    overflow: hidden;
-    isolation: isolate;
-  }
-
-
-  .nav-translucent {
-    background-color: var(--bg-nav);
-    backdrop-filter: blur(14px) saturate(150%);
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
-  }
-
-  .surface-card {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-hairline);
-    border-radius: 28px;
-  }
-  .surface-card-soft {
-    background-color: var(--bg-elevated);
-    border: 1px solid var(--border-hairline);
-    border-radius: 28px;
+  .font-logo {
+    font-family: var(--font-logo);
+    font-stretch: 62%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
 
-  .text-iri {
-    background: var(--iri);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .text-outline {
-    color: transparent;
-    -webkit-text-stroke: 1.5px currentColor;
-  }
-  .text-metal {
-    background: linear-gradient(180deg, #ffffff 0%, #d7d9df 45%, #8e929c 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .glass {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 10px 30px -18px rgba(10, 10, 20, 0.18);
   }
 
-  /* --- reveal (kept for blocks) --- */
+  /* --- blur-in letters (hero, headings) --- */
+  .blur-char {
+    display: inline-block;
+    opacity: 0;
+    filter: blur(12px);
+    transform: translate3d(0, 0.12em, 0);
+  }
+  .blur-char-in {
+    animation: blur-in 800ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  /* --- staged intro pop --- */
+  .pop {
+    opacity: 0;
+    transform: scale(0.6);
+    filter: blur(8px);
+    animation: pop-in 700ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  .fade-up {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    filter: blur(6px);
+    animation: fade-up 800ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  /* --- in-view reveal --- */
   .reveal {
     opacity: 0;
-    transform: translate3d(0, 24px, 0);
-    filter: blur(6px);
-    transition: opacity 800ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 800ms cubic-bezier(0.22, 1, 0.36, 1),
-      filter 800ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translate3d(0, 28px, 0);
+    filter: blur(8px);
+    transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 900ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 900ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .reveal-visible {
     opacity: 1;
@@ -168,85 +172,34 @@
     filter: none;
   }
 
-  /* --- blur-in letters --- */
-  .blur-char {
-    display: inline-block;
-    opacity: 0;
-    filter: blur(14px);
-    transform: translate3d(0, 0.15em, 0);
-  }
-  .blur-char-in {
-    animation: blur-in 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
-  /* --- scroll-linked word reveal: --p comes from the heading, --i/--n from each word --- */
-  .scroll-word {
-    --t: clamp(0, calc(var(--p, 1) * (var(--n, 1) + 1.5) - var(--i, 0)), 1);
+  /* --- "3 Steps" scroll text: each letter has its own in (--r) and out (--o) point on --p --- */
+  .scrub-char {
+    --in: clamp(0, calc((var(--p, 0) - var(--r)) / 0.06), 1);
+    --out: clamp(0, calc(1 - (var(--p, 0) - var(--o)) / 0.06), 1);
     display: inline-block;
     white-space: pre;
-    opacity: calc(0.1 + 0.9 * var(--t));
-    filter: blur(calc((1 - var(--t)) * 10px));
-    transform: translate3d(0, calc((1 - var(--t)) * 0.22em), 0);
-    will-change: opacity, filter, transform;
+    opacity: min(var(--in), var(--out));
+    filter: blur(calc((1 - min(var(--in), var(--out))) * 10px));
   }
 
-  /* --- scatter-in for bento cards --- */
-  .scatter {
-    opacity: 0;
-    transform: translate3d(var(--sx, 0), var(--sy, 60px), 0) scale(0.82) rotate(var(--sr, 0deg));
-    filter: blur(8px);
-    transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 1100ms cubic-bezier(0.22, 1, 0.36, 1),
-      filter 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* --- footer wordmark letters rise out of a clip --- */
+  .rise-char {
+    display: inline-block;
+    transform: translate3d(0, 105%, 0);
+    transition: transform 1100ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .scatter.is-in {
-    opacity: 1;
+  .is-in .rise-char {
     transform: none;
-    filter: none;
   }
 
-  /* --- hero card fan --- */
-  .fan-card {
-    position: absolute;
-    transform-style: preserve-3d;
-    animation: fan-in 1400ms cubic-bezier(0.22, 1, 0.36, 1) both,
-      float 7s ease-in-out infinite;
+  .float-slow {
+    animation: float 6s ease-in-out infinite;
   }
-
-  /* --- iridescent textures --- */
-  .iri-cubes {
-    background-color: rgba(255, 255, 255, 0.25);
-    background-image: linear-gradient(rgba(255, 255, 255, 0.8) 2px, transparent 2px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.8) 2px, transparent 2px),
-      linear-gradient(135deg, #ff9ec7 0%, #ff6fa8 40%, #c9b8ff 70%, #7aa2ff 100%);
-    background-size: 22% 22%, 22% 22%, 100% 100%;
-    box-shadow: inset 0 0 40px rgba(255, 255, 255, 0.6);
+  .spin-ring {
+    animation: spin 40s linear infinite;
   }
-  .iri-sphere {
-    background: radial-gradient(circle at 32% 30%, #ffffff 0%, #f4e8ff 18%, #d8b8ff 40%, #8a7bff 70%, #ff7ab8 100%);
-    box-shadow: inset -6px -8px 18px rgba(90, 60, 200, 0.35), 0 10px 24px rgba(120, 80, 220, 0.3);
-  }
-  .iri-dots {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.9) 1.2px, transparent 1.4px);
-    background-size: 12px 12px;
-  }
-
-  /* --- dark tiled wall --- */
-  .tile-wall {
-    background-color: #15161a;
-    background-image: linear-gradient(#0a0b0d 3px, transparent 3px),
-      linear-gradient(90deg, #0a0b0d 3px, transparent 3px),
-      linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 40%);
-    background-size: 112px 112px, 112px 112px, 112px 112px;
-    background-position: -2px -2px, -2px -2px, 0 0;
-  }
-  .tile-wall-light {
-    background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.1), transparent 60%),
-      linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
-  }
-
-  .marquee-track {
-    animation: marquee 32s linear infinite;
+  .spin-ring-rev {
+    animation: spin 40s linear infinite reverse;
   }
 }
 
@@ -272,45 +225,45 @@ html.lenis body {
     transform: none;
   }
 }
-
-@keyframes fan-in {
-  from {
-    opacity: 0;
-    filter: blur(18px);
-    transform: var(--from, translate3d(0, 80px, 0)) rotate(var(--r, 0deg)) scale(0.8);
-  }
+@keyframes pop-in {
   to {
     opacity: 1;
+    transform: none;
     filter: blur(0);
-    transform: var(--to, none) rotate(var(--r, 0deg));
   }
 }
-
+@keyframes fade-up {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
 @keyframes float {
   0%,
   100% {
     translate: 0 0;
   }
   50% {
-    translate: 0 -12px;
+    translate: 0 -8px;
   }
 }
-
-@keyframes marquee {
+@keyframes draw {
   to {
-    transform: translate3d(-50%, 0, 0);
+    stroke-dashoffset: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal,
-  .scatter,
   .blur-char,
-  .scroll-word {
+  .pop,
+  .fade-up,
+  .scrub-char,
+  .rise-char {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
-    clip-path: none !important;
     transition: none !important;
     animation: none !important;
   }
