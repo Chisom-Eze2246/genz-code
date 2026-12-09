@@ -18,7 +18,7 @@ function getSafeCallbackUrl(req: IncomingMessage): string {
     try {
       const parsed = new URL(configured);
       if (parsed.protocol === 'https:' || parsed.hostname === 'localhost') {
-        return `${parsed.origin}/?payment=verify`;
+        return `${parsed.origin}/thank-you?payment=verify`;
       }
     } catch {
       // Fallback below
@@ -34,10 +34,10 @@ function getSafeCallbackUrl(req: IncomingMessage): string {
 
   if (isAllowedHost) {
     const protocol = hostHeader.startsWith('localhost:') ? 'http:' : 'https:';
-    return `${protocol}//${hostHeader}/?payment=verify`;
+    return `${protocol}//${hostHeader}/thank-you?payment=verify`;
   }
 
-  return 'https://genzcode.org/?payment=verify';
+  return 'https://genzcode.org/thank-you?payment=verify';
 }
 
 export default async function handler(

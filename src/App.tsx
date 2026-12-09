@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, useRef, FormEvent, ReactNode, CSSProperties } from 'react';
+import { useState, useEffect, useRef, FormEvent, ReactNode, CSSProperties, MouseEvent } from 'react';
 import {
   Check,
   MessageSquare,
@@ -63,6 +63,11 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { AdminLeadsModal } from './components/AdminLeadsModal';
 import { LegalModal, LegalTab } from './components/LegalModal';
 import { TurnstileWidget } from './components/TurnstileWidget';
+import {
+  ThankYouPage,
+  SubmittedBookingSummary,
+  PaymentReceiptState,
+} from './components/ThankYouPage';
 import { useReveal } from './hooks/useReveal';
 import { BlurText, useInView } from './components/Iridescent';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
@@ -308,12 +313,19 @@ const Logo = ({ className = '' }: { className?: string }) => (
   <span className={`font-logo uppercase leading-none ${className}`}>Genz.Code</span>
 );
 
-const Navbar = () => {
+const Navbar = ({
+  isThankYouPage = false,
+  onNavigateHome,
+}: {
+  isThankYouPage?: boolean;
+  onNavigateHome?: (hash?: string) => void;
+}) => {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('top');
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   useScrollFrame(() => {
+    if (isThankYouPage) return;
     const vh = window.innerHeight;
     let current = 'top';
     for (const l of NAV_LINKS) {
@@ -335,20 +347,34 @@ const Navbar = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  const handleNavClick = (e: MouseEvent<HTMLAnchorElement>, hash?: string) => {
+    setOpen(false);
+    if (isThankYouPage && onNavigateHome) {
+      e.preventDefault();
+      onNavigateHome(hash);
+    }
+  };
+
   return (
     <header className="fixed top-0 inset-x-0 z-50 px-4 md:px-8 pt-4">
       <nav aria-label="Primary navigation" className="relative h-11 flex items-center justify-between gap-4">
-        <a href="#top" className="inline-flex items-center min-h-[44px] text-[var(--ink)] text-[22px]" aria-label="GENZ CODE home">
+        <a
+          href={isThankYouPage ? '/' : '#top'}
+          onClick={(e) => handleNavClick(e)}
+          className="inline-flex items-center min-h-[44px] text-[var(--ink)] text-[22px]"
+          aria-label="GENZ CODE home"
+        >
           <BlurText text="GENZ.CODE" className="font-logo uppercase leading-none" delay={0} step={45} />
         </a>
 
         <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-0.5 p-1 rounded-full bg-white/80 ring-1 ring-black/[0.08] shadow-[0_8px_24px_-16px_rgba(10,10,20,0.3)] backdrop-blur-md">
           {NAV_LINKS.map((l, i) => {
-            const on = active === l.id;
+            const on = !isThankYouPage && active === l.id;
             return (
               <a
                 key={l.id}
-                href={l.href}
+                href={isThankYouPage ? `/${l.href}` : l.href}
+                onClick={(e) => handleNavClick(e, l.href)}
                 style={{ animationDelay: `${120 + i * 90}ms` }}
                 aria-current={on ? 'true' : undefined}
                 className={`fade-up h-8 px-3.5 rounded-full inline-flex items-center gap-1.5 text-[13px] transition-colors ${
@@ -383,7 +409,8 @@ const Navbar = () => {
             <Mail size={16} />
           </a>
           <a
-            href="#booking"
+            href={isThankYouPage ? '/#booking' : '#booking'}
+            onClick={(e) => handleNavClick(e, '#booking')}
             className="pop h-10 pl-1 pr-4 rounded-full bg-[var(--ink)] text-white text-[13px] font-medium inline-flex items-center gap-2 hover:bg-[#2a2a2c] transition-colors"
             style={{ animationDelay: '800ms' }}
           >
@@ -413,8 +440,8 @@ const Navbar = () => {
           {NAV_LINKS.map((l) => (
             <a
               key={l.id}
-              href={l.href}
-              onClick={() => setOpen(false)}
+              href={isThankYouPage ? `/${l.href}` : l.href}
+              onClick={(e) => handleNavClick(e, l.href)}
               className="min-h-[48px] px-4 rounded-2xl flex items-center justify-between text-base text-[var(--ink)] hover:bg-black/[0.05]"
             >
               {l.name}
@@ -422,8 +449,8 @@ const Navbar = () => {
             </a>
           ))}
           <a
-            href="#booking"
-            onClick={() => setOpen(false)}
+            href={isThankYouPage ? '/#booking' : '#booking'}
+            onClick={(e) => handleNavClick(e, '#booking')}
             className="mt-2 min-h-[52px] rounded-full bg-[var(--ink)] text-white font-medium flex items-center justify-center gap-2"
           >
             <Rocket size={15} /> Get a quote
@@ -1698,9 +1725,11 @@ const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY || '').trim(
 const Booking = ({
   prefilledEstimate,
   selectedPlanType,
+  onBookingSuccess,
 }: {
   prefilledEstimate?: EstimateData | null;
   selectedPlanType?: WebsiteType | null;
+  onBookingSuccess?: (summary: SubmittedBookingSummary) => void;
 }) => {
   const [formData, setFormData] = useState({
     name: '',
@@ -1876,11 +1905,23 @@ const Booking = ({
       }
 
       setTurnstileReset((n) => n + 1);
-      setIsSuccess(true);
       trackEvent('generate_lead', {
         website_type: safeType,
         has_estimate: Boolean(prefilledEstimate),
       });
+      if (onBookingSuccess) {
+        onBookingSuccess({
+          name: trimmedName,
+          email: trimmedEmail,
+          phone: trimmedPhone,
+          business: trimmedBusiness,
+          type: safeType,
+          budget: trimmedBudget,
+          message: trimmedMessage,
+        });
+      } else {
+        setIsSuccess(true);
+      }
     } catch (error) {
       console.error('Booking submission error:', error);
       setErrorMsg(
@@ -2256,15 +2297,34 @@ const Booking = ({
 /* ================================================================== */
 /* FOOTER                                                              */
 /* ================================================================== */
-const Footer = ({ onOpenLegal }: { onOpenLegal: (tab: LegalTab) => void }) => {
+const Footer = ({
+  onOpenLegal,
+  isThankYouPage = false,
+  onNavigateHome,
+}: {
+  onOpenLegal: (tab: LegalTab) => void;
+  isThankYouPage?: boolean;
+  onNavigateHome?: (hash?: string) => void;
+}) => {
   const { ref, inView } = useInView<HTMLElement>('0px 0px -5% 0px');
   const word = 'genz.code';
+  const handleFooterNav = (e: MouseEvent<HTMLAnchorElement>, hash?: string) => {
+    if (isThankYouPage && onNavigateHome) {
+      e.preventDefault();
+      onNavigateHome(hash);
+    }
+  };
   return (
     <footer ref={ref} className={`relative pt-20 md:pt-28 ${inView ? 'is-in' : ''}`}>
       <div className="container-apple">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-10">
           <div>
-            <a href="#top" className="inline-flex text-[var(--ink)] text-[30px]" aria-label="GENZ CODE home">
+            <a
+              href={isThankYouPage ? '/' : '#top'}
+              onClick={(e) => handleFooterNav(e)}
+              className="inline-flex text-[var(--ink)] text-[30px]"
+              aria-label="GENZ CODE home"
+            >
               <BlurText text="GENZ.CODE" className="font-logo uppercase leading-none" play={inView} step={50} />
             </a>
             <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px]">
@@ -2286,7 +2346,8 @@ const Footer = ({ onOpenLegal }: { onOpenLegal: (tab: LegalTab) => void }) => {
           >
             <p className="text-black text-sm font-medium">Get started</p>
             <a
-              href="#booking"
+              href={isThankYouPage ? '/#booking' : '#booking'}
+              onClick={(e) => handleFooterNav(e, '#booking')}
               className="mt-3 h-10 px-4 rounded-xl bg-black text-white text-[13px] flex items-center justify-between hover:bg-[#2a2a2c] transition-colors"
             >
               Get a quote <ArrowRight size={15} />
@@ -2306,7 +2367,8 @@ const Footer = ({ onOpenLegal }: { onOpenLegal: (tab: LegalTab) => void }) => {
             ].map(([label, href], i) => (
               <a
                 key={href}
-                href={href}
+                href={isThankYouPage ? `/${href}` : href}
+                onClick={(e) => handleFooterNav(e, href)}
                 className="min-h-[32px] inline-flex items-center hover:text-[var(--yellow-deep)] transition-all duration-700"
                 style={{ opacity: inView ? 1 : 0, transform: inView ? 'none' : 'translateY(8px)', transitionDelay: `${300 + i * 70}ms` }}
               >
@@ -2374,7 +2436,11 @@ const Footer = ({ onOpenLegal }: { onOpenLegal: (tab: LegalTab) => void }) => {
               Privacy policy
             </button>
           </div>
-          <a href="#top" className="min-h-[32px] uppercase tracking-[0.08em] inline-flex items-center gap-1 hover:underline">
+          <a
+            href={isThankYouPage ? '/' : '#top'}
+            onClick={(e) => handleFooterNav(e)}
+            className="min-h-[32px] uppercase tracking-[0.08em] inline-flex items-center gap-1 hover:underline"
+          >
             Back to the top <ArrowUp size={12} />
           </a>
         </div>
@@ -2400,24 +2466,61 @@ const FloatingWhatsApp = () => (
   </a>
 );
 
-interface PaymentReceiptBanner {
-  status: 'verifying' | 'verified' | 'error';
-  message: string;
-  reference?: string;
-  amountNaira?: number;
+const DEFAULT_PAGE_TITLE = 'GENZ CODE | Websites Built to Grow Nigerian Businesses';
+const THANK_YOU_PAGE_TITLE = 'Thank You | GENZ CODE';
+
+function isThankYouPath(pathname: string): boolean {
+  return pathname.replace(/\/+$/, '').toLowerCase() === '/thank-you';
 }
 
 export default function App() {
+  const [currentPath, setCurrentPath] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+  const [submittedBooking, setSubmittedBooking] = useState<SubmittedBookingSummary | null>(null);
   const [activeEstimate, setActiveEstimate] = useState<EstimateData | null>(null);
   const [selectedPlanType, setSelectedPlanType] = useState<WebsiteType | null>(null);
   const [showEstimator, setShowEstimator] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [legalTab, setLegalTab] = useState<LegalTab | null>(null);
-  const [paymentBanner, setPaymentBanner] = useState<PaymentReceiptBanner | null>(null);
+  const [paymentBanner, setPaymentBanner] = useState<PaymentReceiptState | null>(null);
+
+  const isThankYouPage = isThankYouPath(currentPath);
 
   useEffect(() => {
     initGoogleAnalytics();
   }, []);
+
+  useEffect(() => {
+    document.title = isThankYouPage ? THANK_YOU_PAGE_TITLE : DEFAULT_PAGE_TITLE;
+  }, [isThankYouPage]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentPath(window.location.pathname);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateToPath = (targetPath: string, hash = '') => {
+    if (typeof window === 'undefined') return;
+    const nextUrl = `${targetPath}${hash}`;
+    window.history.pushState(null, '', nextUrl);
+    setCurrentPath(targetPath);
+    trackPageView(nextUrl);
+
+    if (hash) {
+      const targetId = hash.replace(/^#/, '');
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  };
 
   // Smooth, weighted scrolling (skipped for reduced motion). Scrollable modals and panels scroll natively.
   useEffect(() => {
@@ -2463,7 +2566,9 @@ export default function App() {
     const ref = (params.get('reference') || params.get('trxref') || '').trim();
     if (!ref || !/^[a-zA-Z0-9._-]{6,100}$/.test(ref)) return;
 
-    window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    window.history.replaceState(null, '', '/thank-you');
+    setCurrentPath('/thank-you');
+    trackPageView('/thank-you');
     setPaymentBanner({
       status: 'verifying',
       message: 'Confirming your Paystack transaction securely on our server...',
@@ -2520,9 +2625,12 @@ export default function App() {
   return (
     <ErrorBoundary>
       <div className="relative min-h-screen overflow-x-clip bg-[var(--canvas)] text-[var(--ink)]">
-        <Navbar />
+        <Navbar
+          isThankYouPage={isThankYouPage}
+          onNavigateHome={(hash) => navigateToPath('/', hash || '')}
+        />
 
-        {paymentBanner && (
+        {paymentBanner && !isThankYouPage && (
           <div className="fixed top-24 inset-x-0 z-50 px-4 flex justify-center pointer-events-none">
             <div
               role="status"
@@ -2560,24 +2668,50 @@ export default function App() {
         )}
 
         <main>
-          <Hero />
-          <StepsIntro />
-          <Steps />
-          <Ribbons />
-          <Audience />
-          <Work />
-          <Pricing
-            onSelectPlanType={(type) => setSelectedPlanType(type)}
-            showEstimator={showEstimator}
-            onToggleEstimator={() => setShowEstimator((prev) => !prev)}
-            onApplyEstimate={(est) => setActiveEstimate(est)}
-          />
-          <TestimonialsAndFAQ />
-          <Booking prefilledEstimate={activeEstimate} selectedPlanType={selectedPlanType} />
-          <LaunchCTA />
+          {isThankYouPage ? (
+            <ThankYouPage
+              bookingSummary={submittedBooking}
+              paymentState={paymentBanner}
+              whatsappUrl={WHATSAPP_URL}
+              onNavigateHome={(hash) => {
+                setPaymentBanner(null);
+                navigateToPath('/', hash || '');
+              }}
+            />
+          ) : (
+            <>
+              <Hero />
+              <StepsIntro />
+              <Steps />
+              <Ribbons />
+              <Audience />
+              <Work />
+              <Pricing
+                onSelectPlanType={(type) => setSelectedPlanType(type)}
+                showEstimator={showEstimator}
+                onToggleEstimator={() => setShowEstimator((prev) => !prev)}
+                onApplyEstimate={(est) => setActiveEstimate(est)}
+              />
+              <TestimonialsAndFAQ />
+              <Booking
+                prefilledEstimate={activeEstimate}
+                selectedPlanType={selectedPlanType}
+                onBookingSuccess={(summary) => {
+                  setSubmittedBooking(summary);
+                  setPaymentBanner(null);
+                  navigateToPath('/thank-you');
+                }}
+              />
+              <LaunchCTA />
+            </>
+          )}
         </main>
 
-        <Footer onOpenLegal={(tab) => setLegalTab(tab)} />
+        <Footer
+          onOpenLegal={(tab) => setLegalTab(tab)}
+          isThankYouPage={isThankYouPage}
+          onNavigateHome={(hash) => navigateToPath('/', hash || '')}
+        />
         <FloatingWhatsApp />
         <AdminLeadsModal isOpen={isAdminOpen} onClose={handleCloseAdmin} />
         <LegalModal

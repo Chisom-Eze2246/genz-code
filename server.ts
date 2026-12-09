@@ -13,9 +13,27 @@ import paystackWebhookHandler from './api/paystack/webhook.ts';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const cliPortIndex = process.argv.indexOf('--port');
-const cliPort = cliPortIndex !== -1 ? Number(process.argv[cliPortIndex + 1]) : NaN;
-const PORT = Number(process.env.PORT) || (Number.isFinite(cliPort) ? cliPort : 3000);
+function readCliArg(flag: string): string | undefined {
+  const eqPrefix = `${flag}=`;
+  const eqArg = process.argv.find((arg) => arg.startsWith(eqPrefix));
+  if (eqArg) return eqArg.slice(eqPrefix.length);
+  const idx = process.argv.indexOf(flag);
+  if (idx !== -1 && idx + 1 < process.argv.length) {
+    return process.argv[idx + 1];
+  }
+  return undefined;
+}
+
+const rawCliPort = readCliArg('--port');
+const cliPort = rawCliPort !== undefined ? Number(rawCliPort) : NaN;
+const envPort = Number(process.env.PORT);
+const PORT =
+  Number.isFinite(cliPort) && cliPort > 0
+    ? cliPort
+    : Number.isFinite(envPort) && envPort > 0
+      ? envPort
+      : 3000;
+const HOST = readCliArg('--host') || '0.0.0.0';
 const isProduction = process.env.NODE_ENV === 'production';
 
 function createRateLimitHandler(message: string) {
@@ -187,8 +205,8 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`GENZ CODE server listening on http://0.0.0.0:${PORT}`);
+  app.listen(PORT, HOST, () => {
+    console.log(`GENZ CODE server listening on http://${HOST}:${PORT}`);
   });
 }
 
